@@ -64,6 +64,27 @@ public class Polynomial {
         return this.evaluate(x) == 0.0;
     }
 
+    public Polynomial multiply(Polynomial p2) {
+        int poly_a_len = this.coeff.length;
+        int poly_b_len = p2.coeff.length;
+        
+        int res_exp_max = this.exp[poly_a_len - 1] + p2.exp[poly_b_len - 1];
+
+        double[] res_coeff = new double[res_exp_max + 1];
+
+        int new_exp;
+
+
+        for (int i = 0; i < coeff.length; i++) {
+            for (int j = 0; j < p2.coeff.length; j++) {
+                new_exp = exp[i] + p2.exp[j];
+                res_coeff[new_exp] += coeff[i] * p2.coeff[j];
+            }
+        }
+
+        return new Polynomial(res_coeff);
+    }
+
     @Override
     public String toString() {
         String res = "";
