@@ -1,40 +1,48 @@
 public class Polynomial {
     double[] coeff;
+    int[] exp;
 
     public Polynomial() {
         coeff = new double[1];
+        exp = new int[1];
     }
 
     public Polynomial(double[] coeff) {
-        this.coeff = coeff;
+        int len = 0;
+
+        for (int i = 0; i < coeff.length; i++) {
+            if (coeff[i] != 0) len++;
+        }
+
+        this.coeff = new double[len];
+        this.exp = new int[len];
+
+        int j = 0;
+
+        for (int i = 0; i < coeff.length; i++) {
+            if (coeff[i] != 0) {
+                this.coeff[j] = coeff[i];
+                this.exp[j] = i;
+                j++;
+            }
+        }
     }
 
     public Polynomial add(Polynomial p) {
-        double[] res_coeff;
-
+        
         int poly_a_len = this.coeff.length;
         int poly_b_len = p.coeff.length;
+        
+        int res_exp_max = Math.max(this.exp[poly_a_len - 1], p.exp[poly_b_len - 1]);
+        
+        double[] res_coeff = new double[res_exp_max + 1];
 
-        if (poly_a_len >= poly_b_len) {
-            res_coeff = new double[poly_a_len];
-        } else {
-            res_coeff = new double[poly_b_len];
+        for (int i = 0; i < poly_a_len; i++) {
+            res_coeff[this.exp[i]] = this.coeff[i];
         }
 
-        int i;
-
-        for (i = 0; i < poly_a_len && i < poly_b_len; i++) {
-            res_coeff[i] = this.coeff[i] + p.coeff[i];
-        }
-
-        while (i < poly_a_len) {
-            res_coeff[i] = this.coeff[i];
-            i++;
-        }
-
-        while (i < poly_b_len) {
-            res_coeff[i] = p.coeff[i];
-            i++;
+        for (int i = 0; i < poly_b_len; i++) {
+            res_coeff[p.exp[i]] += p.coeff[i];
         }
 
         Polynomial res = new Polynomial(res_coeff);
@@ -45,8 +53,8 @@ public class Polynomial {
     public double evaluate(double x) {
         double res = 0.0;
 
-        for (int i = 0; i < this.coeff.length; i++) {
-            res += coeff[i] * Math.pow(x, i);
+        for (int i = 0; i < coeff.length; i++) {
+            res += coeff[i] * Math.pow(x, exp[i]);
         }
 
         return res;
@@ -54,5 +62,16 @@ public class Polynomial {
 
     public boolean hasRoot(double x) {
         return this.evaluate(x) == 0.0;
+    }
+
+    @Override
+    public String toString() {
+        String res = "";
+
+        for (int i = 0; i < this.coeff.length; i++) {
+            res += coeff[i] + "x^" + exp[i] +  " ";
+        }
+
+        return res;
     }
 }
