@@ -1,3 +1,8 @@
+import java.io.File;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.PrintStream;
+
 public class Polynomial {
     double[] coeff;
     int[] exp;
@@ -26,6 +31,31 @@ public class Polynomial {
                 j++;
             }
         }
+    }
+
+    public Polynomial(File f) throws Exception {
+        BufferedReader input = new BufferedReader(new FileReader(f));
+        String line = input.readLine();
+
+        String[] arr = line.split("(?=[+-])");
+        String[] args;
+
+        coeff = new double[arr.length];
+        exp = new int[arr.length];
+        
+        for (int i = 0; i < arr.length; i++) {
+            String expression = arr[i];
+            args = expression.split("[x]");
+            coeff[i] = Double.parseDouble(args[0]);
+
+            if (args.length == 2) {
+                exp[i] = Integer.parseInt(args[1]);
+            } else {
+                exp[i] = 0;
+            }
+        }
+
+        input.close();
     }
 
     public Polynomial add(Polynomial p) {
@@ -85,14 +115,20 @@ public class Polynomial {
         return new Polynomial(res_coeff);
     }
 
+    public void saveToFile(String filename) throws Exception {
+        PrintStream ps = new PrintStream(filename);
+        ps.println(this.toString());
+        ps.close();
+    }
+
     @Override
     public String toString() {
-        String res = "";
+        String[] expressions = new String[coeff.length];
 
-        for (int i = 0; i < this.coeff.length; i++) {
-            res += coeff[i] + "x^" + exp[i] +  " ";
+        for (int i = 0; i < coeff.length; i++) {
+            expressions[i] = (coeff[i] > 0 && i > 0 ? "+" : "") + coeff[i] + "x" + exp[i];
         }
 
-        return res;
+        return String.join("", expressions);
     }
 }
