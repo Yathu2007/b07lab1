@@ -126,7 +126,8 @@ public class Polynomial {
         String[] expressions = new String[coeff.length];
 
         for (int i = 0; i < coeff.length; i++) {
-            expressions[i] = (coeff[i] > 0 && i > 0 ? "+" : "") + coeff[i] + "x" + exp[i];
+            if (exp[i] == 0) expressions[i] = Double.toString(coeff[i]);
+            else expressions[i] = (coeff[i] > 0 && i > 0 ? "+" : "") + coeff[i] + "x" + exp[i];
         }
 
         return String.join("", expressions);
