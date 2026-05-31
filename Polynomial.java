@@ -33,6 +33,27 @@ public class Polynomial {
         }
     }
 
+    public Polynomial(double[] coeff, int[] exp) {
+        int len = 0;
+
+        for (int i = 0; i < coeff.length; i++) {
+            if (coeff[i] != 0) len++;
+        }
+
+        this.coeff = new double[len];
+        this.exp = new int[len];
+
+        int j = 0;
+
+        for (int i = 0; i < coeff.length; i++) {
+            if (coeff[i] != 0) {
+                this.coeff[j] = coeff[i];
+                this.exp[j] = exp[i];
+                j++;
+            }
+        }
+    }
+
     public Polynomial(File f) throws Exception {
         BufferedReader input = new BufferedReader(new FileReader(f));
         String line = input.readLine();
@@ -62,8 +83,17 @@ public class Polynomial {
         
         int poly_a_len = this.coeff.length;
         int poly_b_len = p.coeff.length;
+
+        int res_exp_max = 0;
+
+        for (int e1 : this.exp) {
+            if (e1 > res_exp_max) res_exp_max = e1;
+        }
         
-        int res_exp_max = Math.max(this.exp[poly_a_len - 1], p.exp[poly_b_len - 1]);
+        for (int e2 : p.exp) {
+            if (e2 > res_exp_max) res_exp_max = e2;
+        }
+        
         
         double[] res_coeff = new double[res_exp_max + 1];
 
@@ -95,10 +125,18 @@ public class Polynomial {
     }
 
     public Polynomial multiply(Polynomial p2) {
-        int poly_a_len = this.coeff.length;
-        int poly_b_len = p2.coeff.length;
+        int max_e1 = 0;
+        int max_e2 = 0;
+
+        for (int e1 : this.exp) {
+            if (e1 > max_e1) max_e1 = e1;
+        }
         
-        int res_exp_max = this.exp[poly_a_len - 1] + p2.exp[poly_b_len - 1];
+        for (int e2 : p2.exp) {
+            if (e2 > max_e2) max_e2 = e2;
+        }
+        
+        int res_exp_max = max_e1 + max_e2;
 
         double[] res_coeff = new double[res_exp_max + 1];
 
@@ -126,8 +164,14 @@ public class Polynomial {
         String[] expressions = new String[coeff.length];
 
         for (int i = 0; i < coeff.length; i++) {
-            if (exp[i] == 0) expressions[i] = Double.toString(coeff[i]);
-            else expressions[i] = (coeff[i] > 0 && i > 0 ? "+" : "") + coeff[i] + "x" + exp[i];
+            String sign = (coeff[i] > 0 && i > 0 ? "+" : "");
+
+            if (exp[i] == 0) {
+                expressions[i] = sign + coeff[i];
+            }
+            else {
+                expressions[i] = sign + coeff[i] + "x" + exp[i];
+            }
         }
 
         return String.join("", expressions);
